@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroPuzzle 2.0 — Project Documentation</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 20mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 11pt;
+    }
+
+    body {
+      font-family: "Times New Roman", Times, serif;
+      line-height: 1.45;
+      color: #111;
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 12px 16px 32px;
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: Arial, Helvetica, sans-serif;
+      text-align: left;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 0.5em;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      margin: 1.4em 0 0.55em;
+      border-bottom: 1px solid #333;
+      padding-bottom: 0.25em;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.1em 0 0.45em;
+    }
+
+    h4 {
+      font-size: 1rem;
+      margin: 0.9em 0 0.35em;
+    }
+
+    p, li {
+      margin: 0.45em 0;
+    }
+
+    ul, ol {
+      margin: 0.5em 0 0.5em 1.25em;
+      padding-left: 0.5em;
+    }
+
+    li {
+      text-align: left;
+    }
+
+    .title-block {
+      text-align: center;
+      padding: 2.5rem 1rem 2rem;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .title-block .project-name {
+      font-size: 1.5rem;
+      font-weight: bold;
+      font-family: Arial, Helvetica, sans-serif;
+      margin-bottom: 0.25em;
+    }
+
+    .title-block .subtitle {
+      font-size: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .note {
+      font-size: 0.9rem;
+      font-style: italic;
+      text-align: center;
+      margin: 1em 0;
+    }
+
+    .screen-only {
+      background: #e8f4fc;
+      border: 1px solid #2a6a9a;
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 1.5rem;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    .screen-only strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1em 0;
+      font-size: 0.95rem;
+      page-break-inside: avoid;
+    }
+
+    table.doc-table th,
+    table.doc-table td {
+      border: 1px solid #222;
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+
+    table.doc-table th {
+      background: #e8e8e8;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    table.doc-table td:nth-child(1) {
+      width: 12%;
+      text-align: center;
+    }
+
+    table.doc-table td:nth-child(2) {
+      text-align: left;
+      padding-left: 14px;
+    }
+
+    table.doc-table td:nth-child(3) {
+      width: 18%;
+      text-align: center;
+    }
+
+    table.doc-table.two-col td:first-child {
+      width: 28%;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    table.doc-table.two-col td:last-child {
+      text-align: left;
+    }
+
+    pre.flow {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.2pt;
+      line-height: 1.25;
+      background: #f7f7f7;
+      border: 1px solid #ccc;
+      padding: 10px 8px;
+      overflow-x: auto;
+      text-align: left;
+      white-space: pre;
+      page-break-inside: avoid;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92em;
+      background: #f0f0f0;
+      padding: 0 4px;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #bbb;
+      margin: 1.25em 0;
+    }
+
+    .section {
+      page-break-inside: avoid;
+    }
+
+    .footer-note {
+      margin-top: 2em;
+      font-size: 0.9rem;
+      font-style: italic;
+      text-align: center;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .screen-only {
+        display: none !important;
+      }
+
+      a {
+        color: #000;
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="screen-only">
+    <strong>How to save as PDF (neat alignment)</strong>
+    Open this file in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>. Press <strong>Ctrl+P</strong>. Choose <strong>Save as PDF</strong> (or Microsoft Print to PDF). Set <strong>Margins</strong> to <strong>Default</strong>, turn <strong>Background graphics</strong> <strong>On</strong>, and save. Use A4 if prompted.
+  </div>
+
+  <div class="title-block">
+    <div class="project-name">NEUROPUZZLE 2.0</div>
+    <div class="subtitle">Project Documentation</div>
+  </div>
+
+  <h1>CONTENTS</h1>
+
+  <table class="doc-table" aria-label="Table of contents">
+    <thead>
+      <tr>
+        <th>S.NO</th>
+        <th>PARTICULARS</th>
+        <th>PAGE NO.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Abstract</td><td>1</td></tr>
+      <tr><td>2</td><td>Introduction</td><td>2</td></tr>
+      <tr><td>3</td><td>Basic Information</td><td>3</td></tr>
+      <tr><td>4</td><td>Advantages</td><td>11</td></tr>
+      <tr><td>5</td><td>Flow Chart</td><td>14</td></tr>
+      <tr><td>6</td><td>Source Code</td><td>15</td></tr>
+      <tr><td>7</td><td>Output Screens</td><td>29</td></tr>
+      <tr><td>8</td><td>Conclusion</td><td>32</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">(Page numbers are indicative; update after generating the final PDF.)</p>
+
+  <hr>
+
+  <h2>1. Abstract</h2>
+  <p>NeuroPuzzle 2.0 is a web-based cognitive training application that presents multiple puzzle types—pattern recognition, mathematics, Sudoku-style logic, aptitude, word analogy, and memory—in a single cohesive experience. The system is designed to engage users through adaptive difficulty, scoring, session analytics, achievements, and a competitive leaderboard.</p>
+  <p>The application uses a <strong>static frontend</strong> built with HTML, CSS, and JavaScript. User accounts and sessions are stored in the <strong>browser (localStorage)</strong> for simplicity during development and local use. For <strong>hosted deployment</strong>, a <strong>MySQL</strong> database is integrated through a lightweight <strong>Node.js (Express)</strong> API that stores aggregated <strong>leaderboard statistics</strong> (high score, games played, average accuracy, best game type) so rankings persist across devices and browsers.</p>
+  <p>Key outcomes include: reduced reliance on per-browser-only leaderboards for production, clearer separation between <strong>client gameplay</strong> and <strong>server-side persistence</strong>, and an interface suitable for educational or recreational brain-training scenarios. The project demonstrates how modern web technologies can combine client-side interactivity with a relational database for scalable score tracking.</p>
+
+  <h2>2. Introduction</h2>
+  <p>Traditional puzzle or “brain training” experiences are often fragmented across apps or paper worksheets, with little continuity in progress tracking or fair comparison between players. NeuroPuzzle 2.0 addresses this by offering <strong>one platform</strong> with several puzzle modes, <strong>unified scoring</strong>, <strong>progression (XP, levels, streaks)</strong>, and <strong>personal analytics</strong>.</p>
+  <p>In a <strong>local-only</strong> setup, all user and game data lives in the browser. While convenient, this does not suit shared hosting where users expect a <strong>global leaderboard</strong>. The extended architecture adds <strong>MySQL</strong> (for example via <strong>XAMPP</strong> on a developer machine) and a small <strong>REST API</strong> so that when a player completes a game, the server can <strong>update or insert</strong> their leaderboard row and the <strong>Leaderboard</strong> page can <strong>fetch top players</strong> from the database.</p>
+  <p>The system supports <strong>regular play</strong> and optional <strong>daily challenge</strong> flows, visual feedback (timer, combo, hints), and post-game <strong>result screens</strong> with grades and rank. An <strong>admin</strong> role exists for demonstration purposes (default credentials documented in code comments).</p>
+  <p>This introduction highlights the motivation: combine engaging puzzles with <strong>persistent, queryable</strong> leaderboard data for real-world hosting.</p>
+
+  <h2>3. Basic Information</h2>
+  <p>NeuroPuzzle 2.0 provides a structured digital environment for short cognitive training sessions. It replaces ad-hoc puzzle practice with <strong>tracked sessions</strong>, <strong>accuracy metrics</strong>, and <strong>long-term progression</strong> stored per user in the browser, while the <strong>leaderboard</strong> can be backed by MySQL for production.</p>
+
+  <h3>3.1 Roles</h3>
+  <ul>
+    <li><strong>User (player)</strong> — Registers or logs in, selects puzzle types, plays games, views stats and leaderboard.</li>
+    <li><strong>Admin</strong> — Pre-seeded account for administrative/demo access (see <code>js/auth.js</code> comments).</li>
+  </ul>
+
+  <h3>3.2 Key Features</h3>
+  <ul>
+    <li>Multi-type puzzles: pattern, math, logic (Sudoku), aptitude, word (analogy), memory.</li>
+    <li>Adaptive difficulty engine adjusting challenge based on recent performance.</li>
+    <li>Scoring with time bonus and combo multiplier.</li>
+    <li>XP, levels, streaks, and achievements (<code>progression.js</code>).</li>
+    <li>Per-user analytics: sessions, accuracy breakdown by type, charts (<code>dashboard.html</code>).</li>
+    <li>Leaderboard with filters by game type; rank display (<code>leaderboard.html</code>, <code>result.html</code>).</li>
+    <li>Optional <strong>MySQL leaderboard API</strong> (<code>server/</code>) for hosted deployments.</li>
+  </ul>
+
+  <h3>3.3 System Analysis</h3>
+  <h4>Existing System (typical manual / fragmented approach)</h4>
+  <ul>
+    <li>Practice scattered across books or unrelated apps.</li>
+    <li>No unified history or fair cross-user ranking.</li>
+    <li>Browser-only storage does not sync across machines.</li>
+  </ul>
+  <h4>Proposed System (NeuroPuzzle 2.0)</h4>
+  <ul>
+    <li>Single web app with consistent UI and navigation.</li>
+    <li>Session and stats tracking in the client.</li>
+    <li>Server + MySQL for <strong>shared leaderboard</strong> when API is running and configured.</li>
+  </ul>
+  <h4>Feasibility Study</h4>
+  <ul>
+    <li><strong>Technical feasibility:</strong> HTML/CSS/JS frontend; Node + Express + <code>mysql2</code>; MySQL/MariaDB (e.g. XAMPP).</li>
+    <li><strong>Operational feasibility:</strong> Standard browser; optional local static server; API runs with <code>npm start</code>.</li>
+    <li><strong>Economic feasibility:</strong> Open stack; hosting cost depends only on server + DB provider.</li>
+  </ul>
+
+  <h3>3.4 System Design</h3>
+  <p><strong>Architecture (with database):</strong></p>
+  <ul>
+    <li><strong>Client (browser):</strong> HTML pages + JavaScript modules handle UI, game logic, local auth, and local analytics.</li>
+    <li><strong>Application server:</strong> Express receives JSON requests (submit score, list leaderboard, user rank).</li>
+    <li><strong>Database:</strong> MySQL stores <code>player_stats</code> (username, high_score, games, avg_accuracy, best_type, last_game).</li>
+  </ul>
+  <p><strong>Architecture (without API):</strong></p>
+  <ul>
+    <li>Leaderboard and analytics fall back to <strong>localStorage</strong> where implemented.</li>
+  </ul>
+
+  <h3>3.5 Modules</h3>
+  <ol>
+    <li><strong>Authentication Module</strong> (<code>js/auth.js</code>) — Registration, login, session in localStorage; default admin bootstrap.</li>
+    <li><strong>Puzzle Engine</strong> (<code>js/puzzles.js</code>, <code>js/aptitude-bank.js</code>) — Question generation, daily challenge, type-specific rendering hooks used by <code>game.html</code>.</li>
+    <li><strong>Game Controller</strong> (<code>game.html</code> inline script) — Timer, HUD, submission, adaptive updates, session end, redirect to results.</li>
+    <li><strong>Analytics Module</strong> (<code>js/analytics.js</code>) — Sessions, rounds, scores, stats; optional API calls for leaderboard submit/fetch/rank.</li>
+    <li><strong>Progression Module</strong> (<code>js/progression.js</code>) — XP, levels, streaks, achievements, lifetime score (localStorage).</li>
+    <li><strong>Adaptive Difficulty</strong> (<code>js/adaptive.js</code>) — Evaluates rounds and windows to adjust difficulty.</li>
+    <li><strong>Leaderboard API</strong> (<code>server/index.js</code>) — REST endpoints connecting to MySQL.</li>
+    <li><strong>Presentation Pages</strong> — <code>login.html</code>, <code>select.html</code>, <code>game.html</code>, <code>result.html</code>, <code>leaderboard.html</code>, <code>dashboard.html</code>, <code>learn.html</code>, <code>admin.html</code>.</li>
+  </ol>
+
+  <h3>3.6 Implementation</h3>
+  <table class="doc-table two-col" aria-label="Implementation technologies">
+    <thead>
+      <tr><th>Layer</th><th>Technology</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Frontend</td><td>HTML5, CSS3, JavaScript (IIFE modules)</td></tr>
+      <tr><td>Local data</td><td><code>localStorage</code>, <code>sessionStorage</code> (e.g. result payload)</td></tr>
+      <tr><td>Backend API</td><td>Node.js, Express, <code>mysql2</code>, <code>dotenv</code>, <code>cors</code></td></tr>
+      <tr><td>Database</td><td>MySQL (schema in <code>server/schema.sql</code>)</td></tr>
+      <tr><td>Tools</td><td>VS Code / Cursor, XAMPP (MySQL), Node.js</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Features implemented (summary):</strong></p>
+  <ul>
+    <li>User registration and login (client-side).</li>
+    <li>Multiple puzzle types with shared game flow.</li>
+    <li>Scoring, accuracy, max difficulty tracking per session.</li>
+    <li>Dashboard charts (Chart.js) and achievement grid.</li>
+    <li>Leaderboard UI with type filters.</li>
+    <li>MySQL-backed leaderboard when API is configured (<code>DATABASE_SETUP.md</code>).</li>
+  </ul>
+
+  <h3>3.7 System Requirements</h3>
+  <h4>Hardware (recommended)</h4>
+  <ul>
+    <li>Processor: Intel i3 or equivalent or above</li>
+    <li>RAM: 4 GB minimum (8 GB recommended)</li>
+    <li>Storage: Sufficient for Node + MySQL + project files</li>
+    <li>Display: 1280×720 or higher recommended</li>
+    <li>Input: Keyboard and mouse</li>
+    <li>Network: Required if using remote API or hosted DB</li>
+  </ul>
+  <h4>Software</h4>
+  <ul>
+    <li>Operating System: Windows 10/11 (or macOS/Linux for development)</li>
+    <li>Browser: Chrome, Edge, or Firefox (recent versions)</li>
+    <li><strong>XAMPP</strong> (optional): MySQL/MariaDB + phpMyAdmin for local DB</li>
+    <li><strong>Node.js</strong>: LTS version for running <code>server/</code></li>
+    <li>Editor: VS Code or Cursor</li>
+  </ul>
+
+  <h3>3.8 Workflow</h3>
+  <h4>User (player) workflow</h4>
+  <ol>
+    <li>Open app (via local server or hosted site).</li>
+    <li><strong>Register</strong> or <strong>login</strong> on <code>login.html</code>.</li>
+    <li><strong>Select</strong> puzzle type or daily challenge on <code>select.html</code>.</li>
+    <li><strong>Play</strong> on <code>game.html</code> (timer, hints, submit answers).</li>
+    <li>View <strong>result</strong> on <code>result.html</code> (score, grade, rank).</li>
+    <li>Check <strong>leaderboard</strong> (<code>leaderboard.html</code>) and <strong>personal stats</strong> (<code>dashboard.html</code>).</li>
+    <li><strong>Logout</strong> from navigation when needed.</li>
+  </ol>
+  <h4>Administrator workflow (demo)</h4>
+  <ol>
+    <li>Login with admin credentials (see <code>js/auth.js</code>).</li>
+    <li>Use <code>admin.html</code> for admin-oriented views as implemented in the project.</li>
+  </ol>
+  <h4>Data flow (leaderboard with MySQL)</h4>
+  <ol>
+    <li>Game completes → <code>Analytics.endSession</code> updates local stats.</li>
+    <li>Client <strong>POST</strong> <code>/api/leaderboard/submit</code> with username, score, accuracy, game type.</li>
+    <li>Server upserts row in <code>player_stats</code>.</li>
+    <li>Leaderboard page <strong>GET</strong> <code>/api/leaderboard</code> to render top players.</li>
+  </ol>
+
+  <h2>4. Advantages</h2>
+  <ol>
+    <li><strong>Multiple puzzle types</strong> in one application.</li>
+    <li><strong>Adaptive difficulty</strong> keeps challenge appropriate to performance.</li>
+    <li><strong>Clear feedback:</strong> timer, combo, hints, post-round explanations where applicable.</li>
+    <li><strong>Progression system:</strong> XP, levels, streaks, achievements increase engagement.</li>
+    <li><strong>Analytics dashboard</strong> visualizes trends and per-type accuracy.</li>
+    <li><strong>Leaderboard</strong> motivates competition; <strong>MySQL</strong> enables shared rankings when hosted.</li>
+    <li><strong>Separation of concerns:</strong> game logic in JS modules; persistence API isolated in <code>server/</code>.</li>
+    <li><strong>Deployable path:</strong> static files can be served by any web server; API + DB on backend host.</li>
+  </ol>
+
+  <h3>Future Enhancements</h3>
+  <ul>
+    <li>Server-side authentication (JWT/sessions) and password hashing on the server.</li>
+    <li>Store full session history in the database, not only leaderboard aggregates.</li>
+    <li>Real-time leaderboard updates (WebSockets).</li>
+    <li>Mobile app or PWA offline mode.</li>
+    <li>Anti-cheat: validate scores server-side with puzzle seeds or replays.</li>
+    <li>Admin API for moderation and analytics export.</li>
+  </ul>
+
+  <h3>Limitations</h3>
+  <ul>
+    <li><strong>Client-side auth</strong> is not suitable for high-security production without a real backend.</li>
+    <li><strong>localStorage</strong> is browser- and device-specific; clearing storage loses local progress.</li>
+    <li>Leaderboard integrity depends on API availability and optional future server validation.</li>
+    <li>Default admin credentials in code are for <strong>demo only</strong>—must be changed for any public deployment.</li>
+    <li>Node.js must be installed and running for MySQL leaderboard features (unless rewritten in PHP, etc.).</li>
+  </ul>
+
+  <h2>5. Flow Chart</h2>
+  <p>High-level system flow (textual flow chart):</p>
+  <pre class="flow">                    ┌─────────────┐
+                    │   START     │
+                    └──────┬──────┘
+                           │
+                    ┌──────▼──────┐
+                    │ Open App    │
+                    │ (browser)   │
+                    └──────┬──────┘
+                           │
+              ┌────────────▼────────────┐
+              │ Registered / Logged in? │
+              └──────┬──────────┬──────┘
+                  No │          │ Yes
+         ┌──────────▼──┐   ┌────▼─────────┐
+         │ Login/       │   │ Select game  │
+         │ Register     │   │ (select.html)│
+         └──────┬───────┘   └────┬─────────┘
+                │                │
+                └────────┬───────┘
+                         │
+                  ┌──────▼──────┐
+                  │ Play game   │
+                  │ (game.html) │
+                  └──────┬──────┘
+                         │
+                  ┌──────▼──────┐
+                  │ End session │
+                  │ Save stats  │
+                  └──────┬──────┘
+                         │
+              ┌──────────▼──────────┐
+              │ API configured &    │
+              │ running?            │
+              └──┬──────────────┬───┘
+            Yes  │              │ No
+     ┌───────────▼───┐   ┌──────▼──────────┐
+     │ POST score to │   │ Update local      │
+     │ MySQL via API │   │ leaderboard only  │
+     └───────┬───────┘   └──────┬────────────┘
+             │                  │
+             └────────┬─────────┘
+                      │
+               ┌──────▼──────┐
+               │ result.html │
+               │ (score/rank)│
+               └──────┬──────┘
+                      │
+         ┌────────────┼────────────┐
+         │            │            │
+  ┌──────▼──────┐ ┌───▼────┐ ┌─────▼─────┐
+  │ Leaderboard │ │Dashboard│ │ Play again│
+  └─────────────┘ └────────┘ └───────────┘</pre>
+
+  <p><strong>Mermaid version</strong> (for editors that support Mermaid):</p>
+  <pre class="flow">flowchart TD
+  A[Start] --&gt; B[Open application]
+  B --&gt; C{Logged in?}
+  C --&gt;|No| D[Login or Register]
+  C --&gt;|Yes| E[Select game type]
+  D --&gt; E
+  E --&gt; F[Play game.html]
+  F --&gt; G[End session / compute score]
+  G --&gt; H{API + MySQL available?}
+  H --&gt;|Yes| I[POST /api/leaderboard/submit]
+  H --&gt;|No| J[Local leaderboard only]
+  I --&gt; K[result.html]
+  J --&gt; K
+  K --&gt; L[Leaderboard / Dashboard / Play again]</pre>
+
+  <h2>6. Source Code</h2>
+  <p>The project is organized as static pages, shared styles, JavaScript modules, and an optional server folder.</p>
+
+  <h3>6.1 Main HTML pages</h3>
+  <table class="doc-table two-col" aria-label="HTML files">
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>login.html</code></td><td>User login and registration entry.</td></tr>
+      <tr><td><code>select.html</code></td><td>Game type selection, daily challenge entry, navigation.</td></tr>
+      <tr><td><code>game.html</code></td><td>Active gameplay, timer, HUD, puzzle rendering.</td></tr>
+      <tr><td><code>result.html</code></td><td>Final score, grade, accuracy, leaderboard rank.</td></tr>
+      <tr><td><code>leaderboard.html</code></td><td>Top players table and filters.</td></tr>
+      <tr><td><code>dashboard.html</code></td><td>Charts and personal statistics.</td></tr>
+      <tr><td><code>learn.html</code></td><td>Learning/help content.</td></tr>
+      <tr><td><code>admin.html</code></td><td>Admin-oriented UI (as implemented).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.2 JavaScript modules (<code>js/</code>)</h3>
+  <table class="doc-table two-col" aria-label="JavaScript modules">
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>auth.js</code></td><td>localStorage users, session, login/logout/register.</td></tr>
+      <tr><td><code>analytics.js</code></td><td>Sessions, scoring helpers, stats, leaderboard (local + API).</td></tr>
+      <tr><td><code>progression.js</code></td><td>XP, levels, achievements, streaks.</td></tr>
+      <tr><td><code>adaptive.js</code></td><td>Difficulty adjustment logic.</td></tr>
+      <tr><td><code>puzzles.js</code></td><td>Puzzle generation and engine integration.</td></tr>
+      <tr><td><code>aptitude-bank.js</code></td><td>Aptitude question bank.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.3 Styles</h3>
+  <table class="doc-table two-col" aria-label="CSS">
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>css/styles.css</code></td><td>Global layout, components, theme.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.4 Backend and database (<code>server/</code>)</h3>
+  <table class="doc-table two-col" aria-label="Server files">
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>index.js</code></td><td>Express app, routes: health, submit, list, rank.</td></tr>
+      <tr><td><code>package.json</code></td><td>Dependencies and <code>npm start</code> script.</td></tr>
+      <tr><td><code>schema.sql</code></td><td>MySQL database and <code>player_stats</code> table.</td></tr>
+      <tr><td><code>.env.example</code></td><td>Sample environment variables for DB connection.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.5 Documentation</h3>
+  <table class="doc-table two-col" aria-label="Documentation files">
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>DATABASE_SETUP.md</code></td><td>Steps to connect MySQL and run the API.</td></tr>
+      <tr><td><code>PROJECT_DOCUMENTATION.md</code></td><td>Markdown version of this report.</td></tr>
+    </tbody>
+  </table>
+  <p><em>(For a printed report, you may append abbreviated code listings from <code>server/index.js</code> and key functions in <code>analytics.js</code>; full listing is omitted here for length.)</em></p>
+
+  <h2>7. Output Screens</h2>
+  <p>Expected UI output (insert screenshots in your submission):</p>
+  <ol>
+    <li><strong>Login / Register</strong> — Form fields, validation messages, branding.</li>
+    <li><strong>Select game</strong> — Welcome banner, XP strip, puzzle type cards, daily challenge.</li>
+    <li><strong>Game screen</strong> — Level progress, score, accuracy, difficulty bar, timer ring, puzzle card, hint panel.</li>
+    <li><strong>Result screen</strong> — Large final score, letter grade, rank badge, performance bars, achievements if unlocked.</li>
+    <li><strong>Leaderboard</strong> — Top three podium, filter buttons, table with rank, score, accuracy, games.</li>
+    <li><strong>Dashboard</strong> — High score, accuracy, games, rank; Chart.js graphs; session table; achievements grid.</li>
+    <li><strong>Learn</strong> — Educational content layout.</li>
+    <li><strong>Admin</strong> — Admin-specific panels as built in <code>admin.html</code>.</li>
+    <li><strong>phpMyAdmin (optional)</strong> — <code>neuropuzzle.player_stats</code> rows after playing with API enabled.</li>
+  </ol>
+
+  <h2>8. Conclusion</h2>
+  <p>NeuroPuzzle 2.0 delivers an interactive brain-training web application with multiple puzzle modes, adaptive difficulty, and rich client-side progression. The addition of a <strong>MySQL-backed leaderboard API</strong> addresses a key limitation of browser-only storage when the project is <strong>hosted</strong>: scores and rankings can be <strong>shared and queried</strong> reliably.</p>
+  <p>While client-side authentication and storage remain suitable for prototypes and local demos, production systems should move identity and sensitive data to a secure server. Overall, the project demonstrates a practical path from a <strong>static educational game</strong> to a <strong>database-connected</strong> deployment suitable for coursework portfolios and further enhancement.</p>
+
+  <p class="footer-note">Document generated for NeuroPuzzle 2.0 (frontend + optional <code>server/</code> leaderboard API).</p>
+
+</body>
+</html>

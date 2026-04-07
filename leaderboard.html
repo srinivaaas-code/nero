@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroPuzzle — Leaderboard</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.lb-page{max-width:800px;margin:0 auto;padding:28px 20px 60px}
+.lb-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.top3{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:12px;margin-bottom:24px;align-items:end}
+.top-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px 16px;text-align:center;transition:var(--t)}
+.top-card.first{border-color:rgba(255,217,74,.4);background:linear-gradient(135deg,rgba(255,217,74,.06),var(--bg-card));box-shadow:0 0 30px rgba(255,217,74,.1)}
+.top-card.second{border-color:rgba(192,200,224,.3)}
+.top-card.third{border-color:rgba(255,122,74,.3)}
+.top-pos{font-family:var(--font-d);font-size:1.8rem;margin-bottom:8px}
+.top-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:1.1rem;font-weight:700;color:#fff;margin:0 auto 10px}
+.top-name{font-family:var(--font-d);font-size:.75rem;font-weight:700;letter-spacing:.08em;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-score{font-family:var(--font-d);font-size:1.2rem;font-weight:900;color:var(--blue)}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filt-btn{font-family:var(--font-d);font-size:.62rem;padding:6px 14px;border-radius:var(--r-full);border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:var(--t);letter-spacing:.1em}
+.filt-btn.active,.filt-btn:hover{border-color:var(--blue);color:var(--blue);background:rgba(74,243,255,.07)}
+.lb-table{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.lb-empty{text-align:center;padding:48px;color:var(--muted);font-family:var(--font-d);font-size:.8rem;letter-spacing:.12em}
+</style>
+</head>
+<body>
+<div class="neural-bg"></div>
+<nav class="nav">
+  <a href="select.html" class="nav-logo"><span class="nav-logo-icon">⬡</span>NeuroPuzzle</a>
+  <div class="nav-center">
+    <a href="select.html" class="nav-link">Play</a>
+    <a href="learn.html" class="nav-link">Learn</a>
+    <a href="leaderboard.html" class="nav-link active">Leaderboard</a>
+    <a href="dashboard.html" class="nav-link">My Stats</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user" onclick="Auth.logout()">
+      <div class="nav-avatar" id="nav-av">?</div>
+      <span id="nav-un">—</span>
+    </div>
+  </div>
+</nav>
+
+<div class="lb-page">
+  <div class="lb-header fade-in">
+    <div>
+      <h2 style="font-family:var(--font-d);font-size:1.3rem;color:var(--text)">🏆 Leaderboard</h2>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:4px">Top players across all game types</p>
+    </div>
+    <a href="select.html" class="btn btn-primary btn-sm">▶ Play Now</a>
+  </div>
+
+  <div class="top3 fade-in s1" id="top3"></div>
+
+  <div class="filter-row fade-in s2" id="filter-row"></div>
+
+  <div class="lb-table fade-in s3" id="lb-body">
+    <div class="lb-empty">Loading...</div>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;font-size:.78rem;color:var(--muted)">
+    Your rank: <span style="color:var(--blue);font-family:var(--font-d)" id="my-rank">—</span>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/progression.js"></script>
+<script>
+const user = Auth.requireAuth();
+document.getElementById('nav-av').textContent = user.avatar||user.username.slice(0,2).toUpperCase();
+document.getElementById('nav-un').textContent = user.displayName||user.username;
+
+const FILTERS = [{id:'all',label:'All Types'},{id:'pattern',label:'Pattern'},{id:'math',label:'Math'},{id:'logic',label:'Sudoku'},{id:'aptitude',label:'Aptitude'},{id:'word',label:'Analogy'},{id:'memory',label:'Memory'}];
+let curFilter='all';
+
+document.getElementById('filter-row').innerHTML = FILTERS.map(f=>`<button class="filt-btn ${f.id===curFilter?'active':''}" onclick="setFilter('${f.id}')">${f.label}</button>`).join('');
+
+function setFilter(f){
+  curFilter=f;
+  document.querySelectorAll('.filt-btn').forEach(b=>b.classList.toggle('active',b.textContent===FILTERS.find(x=>x.id===f).label));
+  render();
+}
+
+const AVATARCOLORS=['linear-gradient(135deg,#4af3ff,#a855f7)','linear-gradient(135deg,#39ff9a,#4af3ff)','linear-gradient(135deg,#ff4af3,#a855f7)','linear-gradient(135deg,#ffd94a,#ff7a4a)'];
+
+async function fetchLeaderboardRows(){
+  try{
+    return await Analytics.getLeaderboardFromDb(curFilter==='all'?null:curFilter);
+  }catch{
+    return Analytics.getLeaderboard(curFilter==='all'?null:curFilter);
+  }
+}
+
+async function render(){
+  const lb=await fetchLeaderboardRows();
+
+  // Top 3
+  const top3el=document.getElementById('top3');
+  if(lb.length>=2){
+    const podium=[lb[1],lb[0],lb[2]].filter(Boolean);
+    const classes=['second first third'];
+    const poses=['🥈','🥇','🥉'];
+    top3el.innerHTML=podium.map((p,i)=>{
+      const tier=Progression.getTier(0);
+      const bg=AVATARCOLORS[i%AVATARCOLORS.length];
+      const isFirst=i===1;
+      return `<div class="top-card ${['second','first','third'][i]}">
+        <div class="top-pos">${poses[i]}</div>
+        <div class="top-avatar" style="background:${bg}">${(p.username||'?').slice(0,2).toUpperCase()}</div>
+        <div class="top-name">${p.username}</div>
+        <div class="top-score">${(p.highScore||0).toLocaleString()}</div>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:4px">${p.games||0} games</div>
+      </div>`;
+    }).join('');
+  } else { top3el.innerHTML=''; }
+
+  // Table
+  let myRank=lb.findIndex(r=>r.username===user.username);
+  if(myRank<0){
+    try{
+      const rankFromDb=await Analytics.getUserRankFromDb(user.username);
+      if(rankFromDb) myRank=rankFromDb-1;
+    }catch{}
+  }
+  document.getElementById('my-rank').textContent=myRank>=0?'#'+(myRank+1):'Not ranked yet';
+
+  if(lb.length===0){document.getElementById('lb-body').innerHTML='<div class="lb-empty">No players yet — be the first! 🚀</div>';return;}
+
+  document.getElementById('lb-body').innerHTML=lb.map((row,i)=>{
+    const isMe=row.username===user.username;
+    const rankCls=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const tier=Progression.getTier(0);
+    return `<div class="lb-row ${isMe?'me':''}">
+      <div class="lb-rank ${rankCls}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</div>
+      <div class="lb-name">
+        <div class="nav-avatar" style="background:${AVATARCOLORS[i%4]};width:32px;height:32px;font-size:.75rem">${row.username.slice(0,2).toUpperCase()}</div>
+        <span>${row.username}${isMe?' (You)':''}</span>
+        ${i<3?`<span style="font-size:.7rem;color:var(--yellow)">${['👑','⭐','🌟'][i]}</span>`:''}
+      </div>
+      <div class="lb-score">${(row.highScore||0).toLocaleString()}</div>
+      <div class="lb-acc">${row.accuracy||0}%</div>
+      <div class="lb-games">${row.games||0} games</div>
+    </div>`;
+  }).join('');
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+cd d:\neuropuzzle-v2\np2\frontend\server
+npm start
+
+
+http://localhost:4000/api/health 
+
+
+http://localhost:8080/frontend/login.html
+
+
+Invoke-RestMethod -Uri "http://localhost:4000/api/leaderboard/submit" -Method POST -ContentType "application/json" -Body '{"username":"testuser","score":100,"accuracy":80,"gameType":"pattern"}'

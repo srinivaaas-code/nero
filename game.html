@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroPuzzle — Play</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.game-wrap{max-width:700px;margin:0 auto;padding:16px 16px 40px}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.timer-row{display:flex;justify-content:center;margin-bottom:14px}
+.submit-row{display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.hint-btn{background:none;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted);font-size:.72rem;font-family:var(--font-d);padding:8px 16px;cursor:pointer;letter-spacing:.08em;transition:var(--t);display:flex;align-items:center;gap:6px}
+.hint-btn:hover{color:var(--yellow);border-color:rgba(255,217,74,.4)}
+.hint-counter{background:rgba(255,217,74,.15);color:var(--yellow);border-radius:var(--r-full);padding:1px 7px;font-size:.65rem}
+.combo-row{text-align:center;min-height:28px;margin-bottom:8px}
+.combo-pill{display:inline-block;font-family:var(--font-d);font-size:.75rem;letter-spacing:.1em;padding:4px 14px;border-radius:var(--r-full);animation:comboIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes comboIn{from{transform:scale(0)}to{transform:scale(1)}}
+.cheer{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:300;text-align:center;animation:cheerIn .4s cubic-bezier(.34,1.56,.64,1) both,cheerOut .3s ease 1.5s both;pointer-events:none}
+.cheer-text{font-family:var(--font-d);font-size:2rem;font-weight:900;color:var(--green);text-shadow:var(--glow-green)}
+@keyframes cheerIn{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes cheerOut{to{opacity:0;transform:translate(-50%,-60%) scale(1.1)}}
+.memory-show{text-align:center;padding:20px 0}
+.mem-sequence-display{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.mem-seq-item{width:60px;height:60px;border:2px solid var(--border);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:var(--bg-card);transition:var(--t)}
+.mem-seq-item.lit{border-color:var(--blue);background:rgba(74,243,255,.15);box-shadow:var(--glow-blue);transform:scale(1.1)}
+.mem-phase-label{font-family:var(--font-d);font-size:.7rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.mem-input-grid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.mem-input-btn{width:60px;height:60px;border:1px solid var(--border);border-radius:var(--r-md);font-size:1.6rem;cursor:pointer;background:var(--bg-card);transition:var(--t)}
+.mem-input-btn:hover{border-color:var(--blue);box-shadow:var(--glow-blue)}
+.mem-answer-row{display:flex;gap:8px;justify-content:center;margin:8px 0;min-height:56px;flex-wrap:wrap}
+.mem-ans-slot{width:52px;height:52px;border:1px dashed var(--border);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.mem-ans-slot.filled{border-color:var(--blue);background:rgba(74,243,255,.08)}
+</style>
+</head>
+<body>
+<div class="neural-bg"></div>
+<div class="toast-wrap" id="toast-wrap"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<nav class="nav">
+  <a href="select.html" class="nav-logo"><span class="nav-logo-icon">⬡</span>NeuroPuzzle</a>
+  <div class="nav-center"></div>
+  <div class="nav-right">
+    <span id="nav-type" class="badge badge-blue">—</span>
+    <a href="select.html" class="btn btn-ghost btn-sm">✕ Exit</a>
+  </div>
+</nav>
+<div class="xp-bar-strip"><div class="xp-bar-fill" id="xp-strip" style="width:0%"></div></div>
+
+<div class="game-wrap">
+  <div class="prog-bar mb-12"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+
+  <div class="hud mb-12">
+    <div class="hud-item"><div class="hud-label">Level</div><div class="hud-val" id="h-lvl">1/10</div></div>
+    <div class="hud-item"><div class="hud-label">Score</div><div class="hud-val green" id="h-score">0</div></div>
+    <div class="hud-item"><div class="hud-label">Accuracy</div><div class="hud-val yellow" id="h-acc">—</div></div>
+    <div class="hud-item"><div class="hud-label">Difficulty</div><div class="hud-val pink" id="h-diff">1</div></div>
+  </div>
+
+  <div class="diff-row mb-12">
+    <span>DIFFICULTY</span>
+    <div class="diff-bar"><div class="diff-fill easy" id="diff-fill"></div></div>
+    <span id="diff-label">Easy</span>
+  </div>
+
+  <div class="timer-row">
+    <div class="timer-ring">
+      <svg viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="45"/>
+        <circle class="ring-fg" id="ring-fg" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-num" id="timer-num">30</div>
+    </div>
+  </div>
+
+  <div class="combo-row" id="combo-row"></div>
+
+  <div class="feedback hidden" id="feedback">
+    <div class="feedback-icon" id="fb-icon">✓</div>
+    <div class="feedback-body">
+      <div class="feedback-title" id="fb-title"></div>
+      <div class="feedback-explanation" id="fb-explanation"></div>
+    </div>
+  </div>
+
+  <div class="puzzle-card" id="puzzle-card">
+    <div class="puzzle-type-badge badge-pattern" id="type-badge">🔢 Pattern</div>
+    <div class="puzzle-q" id="puzzle-q">Loading...</div>
+    <div id="puzzle-display" class="mb-16"></div>
+    <div id="puzzle-answer"></div>
+
+    <div class="hint-panel" id="hint-panel">
+      <div class="hint-title">💡 Hint</div>
+      <div class="hint-formula" id="hint-formula"></div>
+      <div class="hint-clue" id="hint-clue"></div>
+      <div id="hint-steps"></div>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn btn-primary flex" style="flex:1" id="submit-btn" onclick="G.submit()">Submit Answer</button>
+      <button class="hint-btn" onclick="G.showHint()">
+        💡 Hint <span class="hint-counter" id="hint-count">3</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/progression.js"></script>
+<script src="js/adaptive.js"></script>
+<script src="js/aptitude-bank.js"></script>
+<script src="js/puzzles.js"></script>
+<script>
+const user = Auth.requireAuth();
+if (!user) throw 'redirect';
+
+const CHEER_MSGS = ['Brilliant! 🧠','Nailed it! ⚡','Perfect! 🎯','Outstanding! 🌟','You\'re on fire! 🔥'];
+const MISS_MSGS  = ['Almost there 💪','Keep going! 🔄','You\'ve got this!','Next one\'s yours ⚡','Every expert was a beginner'];
+
+const G = (() => {
+  const params   = new URLSearchParams(location.search);
+  const gameType = params.get('type') || 'pattern';
+  const isDaily  = params.get('daily') === '1';
+  const totalLvl = parseInt(params.get('levels') || '10');
+
+  const state = {
+    level: 1, difficulty: parseInt(params.get('diff') || '2'),
+    score: 0, puzzle: null, answered: false,
+    history: [], combo: 0, maxCombo: 0,
+    timers: [], hintUsed: false, hintsLeft: 3,
+    timerInterval: null, timeRemaining: 0, timeLimit: 30,
+    session: null, memAnswer: [],
+  };
+
+  function init() {
+    state.session = Analytics.startSession(user.username);
+    // update nav badge
+    const typeNames = {pattern:'🔢 Pattern',math:'➕ Math',logic:'🔲 Sudoku',aptitude:'📐 Aptitude',word:'💬 Analogy',memory:'🧠 Memory'};
+    document.getElementById('nav-type').textContent = typeNames[gameType] || gameType;
+    updateXPStrip();
+    next();
+  }
+
+  function updateXPStrip() {
+    const prog = Progression.getData(user.username);
+    const lvl  = Progression.getLevelInfo(prog.xp);
+    document.getElementById('xp-strip').style.width = (lvl.progress*100)+'%';
+  }
+
+  function next() {
+    state.answered = false; state.memAnswer = [];
+    state.puzzle = isDaily ? PuzzleEngine.getDailyChallenge() : PuzzleEngine.generate(state.difficulty, gameType);
+    state.timeLimit = state.puzzle.timeLimit;
+    state.hintsLeft = 3;
+    document.getElementById('hint-count').textContent = state.hintsLeft;
+
+    render(state.puzzle);
+    hideFeedback();
+    hideHint();
+    document.getElementById('submit-btn').disabled = false;
+    startTimer(state.timeLimit);
+    updateHUD();
+    animateCard();
+  }
+
+  function render(p) {
+    // Type badge
+    const bmap = {pattern:'badge-pattern',math:'badge-math',logic:'badge-logic',aptitude:'badge-apt',word:'badge-word',memory:'badge-memory'};
+    const imap = {pattern:'🔢',math:'➕',logic:'🔲',aptitude:'📐',word:'💬',memory:'🧠'};
+    const tb = document.getElementById('type-badge');
+    tb.className = 'puzzle-type-badge ' + (bmap[p.type]||'badge-pattern');
+    tb.textContent = (imap[p.type]||'🎮') + ' ' + p.typeName;
+
+    document.getElementById('puzzle-q').textContent = p.question;
+
+    const disp = document.getElementById('puzzle-display');
+    if (p.displayHTML) disp.innerHTML = p.displayHTML;
+    else disp.innerHTML = '';
+
+    const ans = document.getElementById('puzzle-answer');
+    if (p.inputType === 'multiple-choice') renderMC(p);
+    else if (p.inputType === 'sudoku') renderSudoku(p);
+    else if (p.inputType === 'memory') renderMemory(p);
+
+    // Load hint panel content
+    document.getElementById('hint-formula').textContent = p.formula || '';
+    document.getElementById('hint-clue').textContent    = p.hint || '';
+    const steps = document.getElementById('hint-steps');
+    steps.innerHTML = (p.steps||[]).map(s=>`<div class="hint-step">${s}</div>`).join('');
+  }
+
+  function renderMC(p) {
+    const ans = document.getElementById('puzzle-answer');
+    const labels = ['A','B','C','D'];
+    ans.innerHTML = `<div class="options-grid">${p.choices.map((c,i)=>`
+      <button class="opt fade-in s${i+1}" data-val="${i}" onclick="G.pick(this)">
+        <span class="opt-label">${labels[i]}</span>${c}
+      </button>`).join('')}</div>`;
+  }
+
+  // Sudoku state
+  let sudokuGrid=null, sudokuSel=null;
+  function renderSudoku(p) {
+    sudokuGrid = p.puzzleGrid.map(r=>r.map(c=>({...c})));
+    sudokuSel  = null;
+    const disp = document.getElementById('puzzle-display');
+    disp.innerHTML = '';
+    redrawSudoku(p);
+  }
+  function redrawSudoku(p) {
+    const ans = document.getElementById('puzzle-answer');
+    let html = `<div style="text-align:center"><div class="sudoku-grid" style="grid-template-columns:repeat(4,1fr)">`;
+    sudokuGrid.forEach((row,r)=>row.forEach((cell,c)=>{
+      const isSel = sudokuSel&&sudokuSel.r===r&&sudokuSel.c===c;
+      const cls   = ['grid-cell',cell.given?'given':'',isSel?'selected':'',!cell.given&&cell.value>0?'filled':''].join(' ').trim();
+      html += `<div class="${cls}" onclick="G.selCell(${r},${c})">${cell.value||''}</div>`;
+    }));
+    html += `</div><div class="numpad">${[1,2,3,4].map(n=>`<button class="numpad-btn" onclick="G.numPad(${n})">${n}</button>`).join('')}<button class="numpad-btn" onclick="G.numPad(0)" style="font-size:.75rem">✕</button></div></div>`;
+    ans.innerHTML = html;
+  }
+
+  // Memory state
+  let memPuzzle=null, memPhase='show', memShowInterval=null;
+  function renderMemory(p) {
+    memPuzzle = p; memPhase = 'show'; state.memAnswer = [];
+    const disp = document.getElementById('puzzle-display');
+    const ans  = document.getElementById('puzzle-answer');
+    disp.innerHTML = `<div class="memory-show"><div class="mem-phase-label">Watch the sequence</div><div class="mem-sequence-display" id="mem-seq-display">${p.sequence.map(e=>`<div class="mem-seq-item" >${e}</div>`).join('')}</div></div>`;
+    ans.innerHTML = '';
+
+    // Flash sequence
+    let i = -1;
+    const cells = document.querySelectorAll('.mem-seq-item');
+    // Reset all
+    const doFlash = () => {
+      cells.forEach(c=>c.classList.remove('lit'));
+      if (i >= 0 && i < cells.length) { /* off */ }
+      i++;
+      if (i < p.sequence.length) {
+        setTimeout(()=>{ cells[i]&&cells[i].classList.add('lit'); }, 100);
+        setTimeout(doFlash, 900);
+      } else {
+        // Switch to input phase
+        setTimeout(()=>switchToInput(p), 700);
+      }
+    };
+    setTimeout(doFlash, 500);
+    document.getElementById('submit-btn').disabled = true;
+  }
+
+  function switchToInput(p) {
+    memPhase = 'input'; state.memAnswer = [];
+    const disp = document.getElementById('puzzle-display');
+    const ans  = document.getElementById('puzzle-answer');
+    disp.innerHTML = `<div class="mem-phase-label" style="text-align:center;margin-bottom:8px">Your turn! Click in the same order</div><div class="mem-answer-row" id="mem-ans-row">${p.sequence.map(()=>`<div class="mem-ans-slot"></div>`).join('')}</div>`;
+    const uniqueEmojis = [...new Set(p.sequence)];
+    ans.innerHTML = `<div class="mem-input-grid">${uniqueEmojis.map(e=>`<button class="mem-input-btn" onclick="G.memClick('${e}')">${e}</button>`).join('')}</div>`;
+    document.getElementById('submit-btn').disabled = false;
+  }
+
+  // Public game actions
+  function selCell(r,c) {
+    if (!sudokuGrid||sudokuGrid[r][c].given) return;
+    sudokuSel={r,c};
+    redrawSudoku(state.puzzle);
+  }
+  function numPad(n) {
+    if (!sudokuSel) return;
+    const {r,c}=sudokuSel;
+    if (sudokuGrid[r][c].given) return;
+    sudokuGrid[r][c].value=n;
+    redrawSudoku(state.puzzle);
+  }
+  function memClick(emoji) {
+    if (memPhase!=='input') return;
+    state.memAnswer.push(emoji);
+    const slots = document.querySelectorAll('.mem-ans-slot');
+    const idx   = state.memAnswer.length-1;
+    if (slots[idx]) { slots[idx].textContent=emoji; slots[idx].classList.add('filled'); }
+  }
+
+  function pick(btn) {
+    if (state.answered) return;
+    document.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  /** Pattern/math use answer = choice text; word/aptitude use answer = index string. */
+  function mcIsCorrect(p, idxStr) {
+    const idx = Number(idxStr);
+    const picked = p.choices[idx];
+    return String(idxStr) === String(p.answer) || String(picked) === String(p.answer);
+  }
+
+  function mcCorrectLabel(p) {
+    if (!p.choices || !p.choices.length) return String(p.answer ?? '');
+    const byVal = p.choices.find(c => String(c) === String(p.answer));
+    if (byVal !== undefined) return String(byVal);
+    const i = parseInt(p.answer, 10);
+    if (!Number.isNaN(i) && i >= 0 && i < p.choices.length) return String(p.choices[i]);
+    return String(p.answer ?? '');
+  }
+
+  function submit() {
+    if (state.answered) return;
+    const p = state.puzzle;
+    let correct=false, feedback='';
+
+    if (p.inputType==='multiple-choice') {
+      const sel = document.querySelector('.opt.selected');
+      if (!sel) { toast('Pick an answer first!','info'); return; }
+      const idx = sel.dataset.val;
+      correct  = mcIsCorrect(p, idx);
+      const rightLabel = mcCorrectLabel(p);
+      feedback = correct ? `✓ Correct! ${p.explanation||''}` : `The answer was: ${rightLabel}. ${p.explanation||''}`;
+      document.querySelectorAll('.opt').forEach((b,i)=>{
+        b.style.pointerEvents='none';
+        if (mcIsCorrect(p, String(i))) b.classList.add('correct');
+        else if(b===sel&&!correct) b.classList.add('wrong');
+      });
+    } else if (p.inputType==='sudoku') {
+      const complete = sudokuGrid.every(r=>r.every(c=>c.value>0));
+      if (!complete) { toast('Fill all cells first!','info'); return; }
+      correct = sudokuGrid.every((r,ri)=>r.every((c,ci)=>c.value===p.solution[ri][ci]));
+      feedback = correct ? '✓ Perfect Sudoku! All cells correct.' : '✗ Some cells are wrong. Review the rows, columns and boxes.';
+    } else if (p.inputType==='memory') {
+      if (state.memAnswer.length < memPuzzle.sequence.length) { toast('Complete the sequence!','info'); return; }
+      correct = state.memAnswer.every((e,i)=>e===memPuzzle.sequence[i]);
+      feedback = correct ? '✓ Perfect recall!' : '✗ Sequence was: ' + memPuzzle.sequence.join(' ');
+    }
+
+    state.answered = true;
+    document.getElementById('submit-btn').disabled = true;
+    stopTimer();
+    const timeTaken = state.timeLimit - state.timeRemaining;
+
+    // Combo
+    if (correct) { state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); showCombo(); }
+    else         { state.combo=0; }
+
+    // Score
+    const score = Analytics.calcScore(correct, timeTaken, state.timeLimit, state.difficulty, state.combo);
+    if (correct) { state.score+=score; showCheer(); }
+
+    // XP
+    const xpResult = Progression.getXPBreakdown(correct,timeTaken,state.timeLimit,state.difficulty,state.combo,isDaily);
+    if (xpResult.xp > 0) {
+      const lvlResult = Progression.addXP(user.username, xpResult.xp);
+      toast(`+${xpResult.xp} XP`, 'info');
+      if (lvlResult.levelUp) toast(`Level Up! → Lv.${lvlResult.newLevel} ${lvlResult.newLevelName} 🎉`, 'warn');
+    }
+    updateXPStrip();
+
+    // Record
+    const roundData = { type:p.type, correct, timeTaken, timeLimit:state.timeLimit, difficulty:state.difficulty, score, levelNumber:state.level };
+    state.history.push({...roundData, timeTaken});
+    state.timers.push(timeTaken);
+    Analytics.recordRound(user.username, roundData);
+
+    // Adaptive
+    const {nextDiff} = AdaptiveEngine.evaluateRound({correct,timeTaken,timeLimit:state.timeLimit,currentDiff:state.difficulty});
+    if (state.history.length % AdaptiveEngine.WINDOW === 0) {
+      const w = AdaptiveEngine.evaluateWindow(state.history,state.difficulty);
+      state.difficulty = w.nextDiff;
+    } else { state.difficulty = nextDiff; }
+
+    showFeedback(feedback, correct, p.steps);
+    updateHUD();
+
+    if (correct && score>0) toast(`+${score} pts`, 'success');
+
+    setTimeout(()=>{
+      if (state.level >= totalLvl) finish();
+      else { state.level++; next(); }
+    }, correct?1800:2500);
+  }
+
+  function finish() {
+    const sess = Analytics.endSession(user.username, state.score);
+    const correct = state.history.filter(h=>h.correct).length;
+    const acc     = Math.round(correct/state.history.length*100);
+    const prevBest= Analytics.load(user.username).highScore;
+
+    // Achievements
+    const newAchs = Progression.checkPostGame(user.username, {
+      correct, total:state.history.length, timings:state.timers,
+      type:gameType, score:state.score, prevBest, hintUsed:state.hintUsed, comboMax:state.maxCombo,
+    });
+    if (isDaily) Progression.markDailyDone(user.username);
+    Progression.updateLifetimeScore(user.username, state.score);
+
+    if (state.score > prevBest) launchConfetti();
+
+    sessionStorage.setItem('np_result', JSON.stringify({
+      score:state.score, accuracy:acc, correct,
+      total:state.history.length, maxDiff:state.difficulty,
+      gameType, newAchs, isDaily,
+    }));
+    setTimeout(()=>{ window.location.href='result.html'; }, state.score>prevBest?2000:500);
+  }
+
+  function showHint() {
+    if (state.answered) return;
+    if (state.hintsLeft <= 0) { toast('No hints left!', 'error'); return; }
+    state.hintsLeft--;
+    state.hintUsed = true;
+    document.getElementById('hint-count').textContent = state.hintsLeft;
+    document.getElementById('hint-panel').classList.add('visible');
+  }
+
+  function hideHint() { document.getElementById('hint-panel').classList.remove('visible'); }
+
+  function showFeedback(msg, correct, steps) {
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback ' + (correct?'correct':'wrong');
+    document.getElementById('fb-icon').textContent = correct ? '✅' : '❌';
+    document.getElementById('fb-title').textContent = correct ? 'Correct!' : 'Not quite!';
+    document.getElementById('fb-explanation').textContent = msg;
+  }
+  function hideFeedback() { document.getElementById('feedback').className='feedback hidden'; }
+
+  function showCombo() {
+    const row = document.getElementById('combo-row');
+    if (state.combo < 2) { row.innerHTML=''; return; }
+    const cls = state.combo>=8?'combo-8':state.combo>=5?'combo-5':state.combo>=3?'combo-3':'combo-2';
+    const labels = {2:'2× Combo!',3:'3× Combo! 🔥',5:'5× On Fire! 🔥',8:'UNSTOPPABLE! 🌈'};
+    const lbl = state.combo>=8?labels[8]:state.combo>=5?labels[5]:state.combo>=3?labels[3]:labels[2];
+    row.innerHTML = `<span class="combo-pill ${cls}">${lbl}</span>`;
+  }
+
+  function showCheer() {
+    const msg = CHEER_MSGS[Math.floor(Math.random()*CHEER_MSGS.length)];
+    const el  = document.createElement('div');
+    el.className = 'cheer';
+    el.innerHTML = `<div class="cheer-text">${msg}</div>`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 2000);
+  }
+
+  function updateHUD() {
+    document.getElementById('h-lvl').textContent  = `${state.level}/${totalLvl}`;
+    document.getElementById('h-score').textContent= state.score.toLocaleString();
+    const correct = state.history.filter(h=>h.correct).length;
+    document.getElementById('h-acc').textContent  = state.history.length>0 ? Math.round(correct/state.history.length*100)+'%' : '—';
+    document.getElementById('h-diff').textContent = state.difficulty;
+    const {cls,label} = AdaptiveEngine.classifyDifficulty(state.difficulty);
+    document.getElementById('diff-fill').className = 'diff-fill '+cls;
+    document.getElementById('diff-label').textContent = label;
+    document.getElementById('prog-fill').style.width = ((state.level-1)/totalLvl*100)+'%';
+  }
+
+  function startTimer(s) {
+    clearInterval(state.timerInterval);
+    state.timeRemaining=s;
+    tick();
+    state.timerInterval=setInterval(()=>{ state.timeRemaining--; tick(); if(state.timeRemaining<=0){clearInterval(state.timerInterval);if(!state.answered)timeUp();} },1000);
+  }
+  function stopTimer() { clearInterval(state.timerInterval); }
+  function tick() {
+    const r=state.timeRemaining,t=state.timeLimit,frac=r/t;
+    document.getElementById('timer-num').textContent=r;
+    const offset=283*(1-frac);
+    const fg=document.getElementById('ring-fg');
+    fg.style.strokeDashoffset=offset;
+    fg.className='ring-fg'+(frac<=.25?' danger':frac<=.5?' warn':'');
+    document.getElementById('timer-num').style.color=frac<=.25?'var(--pink)':frac<=.5?'var(--yellow)':'var(--blue)';
+  }
+  function timeUp() {
+    state.answered=true;
+    document.getElementById('submit-btn').disabled=true;
+    state.combo=0;
+    showFeedback(`⏰ Time's up! ${state.puzzle.hint||''}`, false);
+    const timeTaken=state.timeLimit;
+    const roundData={type:state.puzzle.type,correct:false,timeTaken,timeLimit:state.timeLimit,difficulty:state.difficulty,score:0,levelNumber:state.level};
+    state.history.push(roundData);
+    Analytics.recordRound(user.username,roundData);
+    updateHUD();
+    toast(MISS_MSGS[Math.floor(Math.random()*MISS_MSGS.length)],'warn');
+    setTimeout(()=>{ if(state.level>=totalLvl)finish(); else{state.level++;next();} },2500);
+  }
+
+  function animateCard() {
+    const c=document.getElementById('puzzle-card');
+    c.style.opacity='0';c.style.transform='translateY(12px)';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      c.style.transition='opacity .4s ease,transform .4s ease';
+      c.style.opacity='1';c.style.transform='translateY(0)';
+    }));
+  }
+
+  function toast(msg,type='info') {
+    const w=document.getElementById('toast-wrap');
+    const t=document.createElement('div');
+    t.className=`toast ${type}`;t.textContent=msg;
+    w.appendChild(t);setTimeout(()=>t.remove(),3200);
+  }
+
+  return {init,submit,pick,showHint,selCell,numPad,memClick};
+})();
+
+// Confetti
+function launchConfetti() {
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=innerWidth;canvas.height=innerHeight;
+  const particles=Array.from({length:150},()=>({x:Math.random()*canvas.width,y:-20,vx:(Math.random()-0.5)*6,vy:Math.random()*4+2,color:`hsl(${Math.random()*360},100%,60%)`,size:Math.random()*8+4,rot:Math.random()*360,rotV:Math.random()*10-5}));
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
+      ctx.restore();
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.1;p.rot+=p.rotV;
+    });
+    if(++frame<180)requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+document.addEventListener('DOMContentLoaded', G.init);
+</script>
+</body>
+</html>

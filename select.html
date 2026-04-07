@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroPuzzle — Select Game</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.select-page{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+.welcome-banner{background:linear-gradient(135deg,rgba(74,243,255,.08),rgba(168,85,247,.06));border:1px solid rgba(74,243,255,.15);border-radius:var(--r-lg);padding:24px 28px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.welcome-name{font-family:var(--font-d);font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.welcome-sub{font-size:.82rem;color:var(--muted)}
+.welcome-right{display:flex;gap:16px;align-items:center}
+.xp-widget{text-align:center}
+.xp-num{font-family:var(--font-d);font-size:.75rem;color:var(--muted);margin-bottom:4px}
+.xp-track{width:120px;height:6px;background:var(--border);border-radius:var(--r-full);overflow:hidden}
+.xp-prog{height:100%;border-radius:var(--r-full);background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .8s var(--ease)}
+.section-title{font-family:var(--font-d);font-size:.7rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:14px;margin-top:28px}
+.daily-card{background:linear-gradient(135deg,rgba(255,217,74,.08),rgba(255,122,74,.04));border:1px solid rgba(255,217,74,.25);border-radius:var(--r-lg);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:8px;cursor:pointer;transition:var(--t)}
+.daily-card:hover{border-color:rgba(255,217,74,.5);transform:translateY(-2px)}
+.daily-card.done{opacity:.5;cursor:default}
+.daily-left{display:flex;align-items:center;gap:14px}
+.daily-icon{font-size:2rem}
+.daily-title{font-family:var(--font-d);font-size:.85rem;font-weight:700;color:var(--yellow);margin-bottom:3px}
+.daily-sub{font-size:.78rem;color:var(--muted)}
+.diff-row-sel{display:flex;gap:12px;margin-bottom:8px}
+.play-btn-wrap{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="neural-bg"></div>
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<nav class="nav">
+  <a href="select.html" class="nav-logo"><span class="nav-logo-icon">⬡</span>NeuroPuzzle</a>
+  <div class="nav-center">
+    <a href="select.html" class="nav-link active">Play</a>
+    <a href="learn.html" class="nav-link">Learn</a>
+    <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+    <a href="dashboard.html" class="nav-link">My Stats</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-streak" id="nav-streak">🔥 0</div>
+    <div class="nav-user" onclick="Auth.logout()">
+      <div class="nav-avatar" id="nav-avatar">?</div>
+      <span id="nav-username">—</span>
+    </div>
+  </div>
+</nav>
+<div class="xp-bar-strip"><div class="xp-bar-fill" id="xp-strip" style="width:0%"></div></div>
+
+<div class="select-page">
+
+  <!-- Welcome -->
+  <div class="welcome-banner fade-in">
+    <div>
+      <div class="welcome-name" id="w-name">Welcome back!</div>
+      <div class="welcome-sub" id="w-sub">Choose a game and start training</div>
+    </div>
+    <div class="welcome-right">
+      <div class="xp-widget">
+        <div class="xp-num" id="xp-label">0 XP · Level 1</div>
+        <div class="xp-track"><div class="xp-prog" id="xp-prog" style="width:0%"></div></div>
+      </div>
+      <div id="tier-badge" class="tier-cadet" style="font-size:1.4rem;font-family:var(--font-d)">🥉</div>
+    </div>
+  </div>
+
+  <!-- Daily Challenge -->
+  <div class="section-title">⚡ Daily Challenge</div>
+  <div class="daily-card fade-in s1" id="daily-card" onclick="startDaily()">
+    <div class="daily-left">
+      <div class="daily-icon">📅</div>
+      <div>
+        <div class="daily-title" id="daily-title">Today's Challenge</div>
+        <div class="daily-sub" id="daily-sub">+50 XP bonus · Resets at midnight</div>
+      </div>
+    </div>
+    <div id="daily-right">
+      <span class="btn btn-sm" style="background:rgba(255,217,74,.12);color:var(--yellow);border:1px solid rgba(255,217,74,.3)">Play Daily →</span>
+    </div>
+  </div>
+
+  <!-- Game Type -->
+  <div class="section-title">🎮 Choose Game Type</div>
+  <div class="game-type-grid fade-in s2" id="type-grid"></div>
+
+  <!-- Difficulty -->
+  <div class="section-title">⚙️ Difficulty Level</div>
+  <div class="diff-row-sel" id="diff-row"></div>
+
+  <!-- Start -->
+  <div class="play-btn-wrap fade-in s4">
+    <button class="btn btn-primary btn-lg" onclick="startGame()">▶ Start Game</button>
+    <a href="learn.html" class="btn btn-purple">📚 Learn First</a>
+    <a href="leaderboard.html" class="btn btn-ghost">🏆 Leaderboard</a>
+  </div>
+
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/progression.js"></script>
+<script src="js/analytics.js"></script>
+<script>
+const user = Auth.requireAuth();
+if (!user) throw 'redirect';
+
+const TYPES = [
+  {id:'pattern', name:'Pattern',     icon:'🔢', desc:'Number sequences', color:'blue'},
+  {id:'math',    name:'Math',        icon:'➕', desc:'Arithmetic speed',  color:'green'},
+  {id:'logic',   name:'Sudoku',      icon:'🔲', desc:'Logic grid puzzle', color:'yellow'},
+  {id:'aptitude',name:'Aptitude',    icon:'📐', desc:'Reasoning & formulas', color:'purple'},
+  {id:'word',    name:'Word Analogy',icon:'💬', desc:'Vocabulary & logic',  color:'orange'},
+  {id:'memory',  name:'Memory',      icon:'🧠', desc:'Sequence recall',     color:'pink'},
+];
+const DIFFS = [
+  {id:'easy',   name:'Easy',   icon:'🟢', desc:'Relaxed pace'},
+  {id:'medium', name:'Medium', icon:'🟡', desc:'Standard speed'},
+  {id:'hard',   name:'Hard',   icon:'🔴', desc:'Expert mode'},
+];
+const DIFF_MAP = {easy:2, medium:5, hard:8};
+
+let selectedType = 'pattern', selectedDiff = 'easy';
+
+// Render types
+document.getElementById('type-grid').innerHTML = TYPES.map(t => `
+  <div class="game-type-card ${selectedType===t.id?'selected selected-'+t.id:''}" id="tc-${t.id}" onclick="selectType('${t.id}')">
+    <div class="gtc-check">✓</div>
+    <div class="gtc-icon">${t.icon}</div>
+    <div class="gtc-name">${t.name}</div>
+    <div class="gtc-desc">${t.desc}</div>
+  </div>
+`).join('');
+
+document.getElementById('diff-row').innerHTML = DIFFS.map(d => `
+  <div class="diff-card ${selectedDiff===d.id?'selected-'+d.id:''}" id="dc-${d.id}" onclick="selectDiff('${d.id}')">
+    <div class="dc-icon">${d.icon}</div>
+    <div class="dc-name">${d.name}</div>
+    <div class="dc-desc">${d.desc}</div>
+  </div>
+`).join('');
+
+function selectType(id) {
+  selectedType = id;
+  TYPES.forEach(t => {
+    const el = document.getElementById('tc-'+t.id);
+    el.className = 'game-type-card' + (id===t.id?' selected selected-'+t.id:'');
+  });
+}
+
+function selectDiff(id) {
+  selectedDiff = id;
+  DIFFS.forEach(d => {
+    const el = document.getElementById('dc-'+d.id);
+    el.className = 'diff-card' + (id===d.id?' selected-'+d.id:'');
+  });
+}
+
+function startGame() {
+  const diff = DIFF_MAP[selectedDiff];
+  window.location.href = `game.html?type=${selectedType}&diff=${diff}&levels=10`;
+}
+
+function startDaily() {
+  const prog = Progression.getData(user.username);
+  if (prog.dailyCompleted === new Date().toDateString()) return;
+  window.location.href = 'game.html?daily=1&levels=5&diff=4';
+}
+
+// Load user data
+(function() {
+  document.getElementById('nav-avatar').textContent   = user.avatar || user.username.slice(0,2).toUpperCase();
+  document.getElementById('nav-username').textContent = user.displayName || user.username;
+
+  const prog = Progression.getData(user.username);
+  const streak = Progression.checkStreak(user.username);
+  document.getElementById('nav-streak').textContent = `🔥 ${streak.streak}`;
+
+  const lvl = Progression.getLevelInfo(prog.xp);
+  document.getElementById('xp-label').textContent = `${prog.xp} XP · Lv.${lvl.lvl} ${lvl.name}`;
+  document.getElementById('xp-prog').style.width  = (lvl.progress * 100) + '%';
+  document.getElementById('xp-strip').style.width = (lvl.progress * 100) + '%';
+
+  const tier = Progression.getTier(prog.lifetimeScore || 0);
+  document.getElementById('tier-badge').textContent = tier.emoji;
+
+  const wname = user.displayName || user.username;
+  document.getElementById('w-name').textContent = `Welcome back, ${wname}! ${tier.emoji}`;
+  document.getElementById('w-sub').textContent = streak.streak > 1 ? `🔥 ${streak.streak}-day streak! Keep it up!` : 'Choose a game and start training';
+
+  // Daily challenge
+  const isDone = Progression.isDailyDone(user.username);
+  if (isDone) {
+    document.getElementById('daily-card').classList.add('done');
+    document.getElementById('daily-title').textContent = 'Daily Challenge Complete ✅';
+    document.getElementById('daily-sub').textContent   = 'Come back tomorrow for a new challenge';
+    document.getElementById('daily-right').innerHTML   = '<span style="color:var(--green);font-size:1.5rem">✅</span>';
+  }
+}());
+</script>
+</body>
+</html>

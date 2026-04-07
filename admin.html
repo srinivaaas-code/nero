@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroPuzzle — Admin</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.admin-page{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.admin-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.search-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-bar .input{max-width:280px}
+.action-cell{display:flex;gap:6px;align-items:center}
+.modal-form .form-group{margin-bottom:14px}
+.sys-stat{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-bottom:16px}
+.sys-title{font-family:var(--font-d);font-size:.7rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+@media(max-width:640px){.admin-kpi{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="neural-bg"></div>
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<nav class="nav">
+  <a href="admin.html" class="nav-logo"><span class="nav-logo-icon">🛡️</span>Admin Panel</a>
+  <div class="nav-right">
+    <span class="badge badge-pink">ADMIN</span>
+    <button class="btn btn-ghost btn-sm" onclick="Auth.logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="admin-page">
+  <div class="flex justify-between items-center mb-20 fade-in" style="flex-wrap:wrap;gap:12px">
+    <div>
+      <h2 style="font-family:var(--font-d);font-size:1.3rem">🛡️ Admin Dashboard</h2>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:4px">Manage users, view system analytics</p>
+    </div>
+    <a href="select.html" class="btn btn-ghost btn-sm">← Back to Game</a>
+  </div>
+
+  <!-- KPIs -->
+  <div class="admin-kpi fade-in s1">
+    <div class="hud-item"><div class="hud-label">Total Users</div><div class="hud-val" id="a-users">0</div></div>
+    <div class="hud-item"><div class="hud-label">Total Games</div><div class="hud-val green" id="a-games">0</div></div>
+    <div class="hud-item"><div class="hud-label">Top Score</div><div class="hud-val yellow" id="a-top">0</div></div>
+    <div class="hud-item"><div class="hud-label">Avg Accuracy</div><div class="hud-val pink" id="a-acc">0%</div></div>
+  </div>
+
+  <!-- Top player card -->
+  <div class="sys-stat fade-in s2">
+    <div class="sys-title">👑 Top Player</div>
+    <div id="top-player-card" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="color:var(--muted);font-size:.8rem">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Users table -->
+  <div class="card fade-in s3">
+    <div class="flex justify-between items-center mb-16" style="flex-wrap:wrap;gap:8px">
+      <div style="font-family:var(--font-d);font-size:.7rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase">All Users</div>
+      <div class="search-bar" style="margin:0">
+        <input class="input" id="search" placeholder="Search username..." oninput="renderTable()" style="height:38px;font-size:.82rem;padding:8px 14px">
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="admin-table" id="user-table">
+        <thead><tr>
+          <th>Username</th><th>Display Name</th><th>High Score</th>
+          <th>Games</th><th>Accuracy</th><th>Role</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="overlay hidden" id="edit-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 style="font-family:var(--font-d);font-size:.9rem;margin-bottom:20px">✏️ Edit User</h3>
+    <div class="modal-form">
+      <input type="hidden" id="edit-username">
+      <div class="form-group">
+        <label class="label">Display Name</label>
+        <input class="input" id="edit-name" placeholder="Display name">
+      </div>
+      <div class="form-group">
+        <label class="label">New Password (leave blank to keep)</label>
+        <input class="input" id="edit-pass" type="password" placeholder="New password">
+      </div>
+      <div class="form-group">
+        <label class="label">Role</label>
+        <select class="input" id="edit-role" style="cursor:pointer">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-full mt-8" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/analytics.js"></script>
+<script>
+Auth.requireAuth(true);
+
+function toast(msg,type='info'){const w=document.getElementById('toast-wrap');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;w.appendChild(t);setTimeout(()=>t.remove(),3200);}
+
+function loadKPIs(){
+  const users=Auth.getAllUsers();
+  let totalGames=0,totalAcc=0,topScore=0,accCount=0;
+  users.forEach(u=>{
+    const d=Analytics.load(u.username);
+    totalGames+=d.totalGames||0;
+    if(d.totalGames>0){totalAcc+=(d.bestAccuracy||0);accCount++;}
+    topScore=Math.max(topScore,d.highScore||0);
+  });
+  document.getElementById('a-users').textContent=users.length;
+  document.getElementById('a-games').textContent=totalGames;
+  document.getElementById('a-top').textContent=topScore.toLocaleString();
+  document.getElementById('a-acc').textContent=accCount>0?Math.round(totalAcc/accCount)+'%':'—';
+
+  // Top player
+  const lb=Analytics.getLeaderboard();
+  if(lb.length>0){
+    const top=lb[0];
+    document.getElementById('top-player-card').innerHTML=`
+      <div class="nav-avatar" style="background:linear-gradient(135deg,var(--blue),var(--purple));width:52px;height:52px;font-size:1.1rem">${top.username.slice(0,2).toUpperCase()}</div>
+      <div>
+        <div style="font-family:var(--font-d);font-weight:700;font-size:1rem;color:var(--yellow)">👑 ${top.username}</div>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:2px">High Score: <span style="color:var(--blue);font-family:var(--font-d)">${(top.highScore||0).toLocaleString()}</span> · ${top.games||0} games · ${top.accuracy||0}% accuracy</div>
+      </div>`;
+  }
+}
+
+function renderTable(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const users=Auth.getAllUsers().filter(u=>!q||u.username.includes(q)||(u.displayName||'').toLowerCase().includes(q));
+  const tbody=document.getElementById('table-body');
+  if(!users.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No users found</td></tr>`;return;}
+  tbody.innerHTML=users.map(u=>{
+    const d=Analytics.load(u.username);
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="nav-avatar" style="width:30px;height:30px;font-size:.65rem;background:linear-gradient(135deg,var(--blue),var(--purple))">${u.username.slice(0,2).toUpperCase()}</div>${u.username}</div></td>
+      <td style="color:var(--muted)">${u.displayName||'—'}</td>
+      <td style="color:var(--blue);font-family:var(--font-d)">${(d.highScore||0).toLocaleString()}</td>
+      <td>${d.totalGames||0}</td>
+      <td style="color:${(d.bestAccuracy||0)>=80?'var(--green)':(d.bestAccuracy||0)>=60?'var(--yellow)':'var(--pink)'}">${d.bestAccuracy||0}%</td>
+      <td><span class="badge ${u.role==='admin'?'badge-pink':'badge-blue'}">${u.role}</span></td>
+      <td><div class="action-cell">
+        <button class="btn btn-ghost btn-xs" onclick="editUser('${u.username}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteUser('${u.username}')">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function editUser(username){
+  const users=Auth.getAllUsersIncAdmin();
+  const u=users.find(x=>x.username===username);
+  if(!u)return;
+  document.getElementById('edit-username').value=u.username;
+  document.getElementById('edit-name').value=u.displayName||'';
+  document.getElementById('edit-pass').value='';
+  document.getElementById('edit-role').value=u.role||'user';
+  document.getElementById('edit-modal').classList.remove('hidden');
+}
+
+function closeModal(){document.getElementById('edit-modal').classList.add('hidden');}
+
+function saveEdit(){
+  const username=document.getElementById('edit-username').value;
+  const changes={displayName:document.getElementById('edit-name').value,role:document.getElementById('edit-role').value};
+  const pass=document.getElementById('edit-pass').value;
+  if(pass)changes.password=pass;
+  Auth.updateUser(username,changes);
+  closeModal();renderTable();loadKPIs();
+  toast('User updated!','success');
+}
+
+function deleteUser(username){
+  if(!confirm(`Delete user "${username}"? All their data will be removed.`))return;
+  Auth.deleteUser(username);
+  Analytics.clearUser(username);
+  renderTable();loadKPIs();
+  toast(`User ${username} deleted`,'error');
+}
+
+loadKPIs();
+renderTable();
+</script>
+</body>
+</html>
